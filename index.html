@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>辦公室偷懶王</title>
 
 <style>
@@ -12,141 +12,100 @@
 
 body {
   margin: 0;
-  background: #dfe7ef;
-  color: #273444;
-  font-family: Arial, sans-serif;
+  background: #182230;
+  color: white;
+  font-family: system-ui, sans-serif;
   text-align: center;
 }
 
 header {
-  background: #334155;
-  color: white;
-  padding: 18px;
+  padding: 14px;
+  background: #26364b;
 }
 
-header h1 {
+h1 {
   margin: 5px;
 }
 
-.panel {
-  max-width: 700px;
-  margin: 20px auto;
-  padding: 20px;
-  background: white;
-  border-radius: 20px;
-  box-shadow: 0 5px 20px #0001;
-}
-
-.stats {
+#stats {
   display: flex;
-  justify-content: space-around;
+  justify-content: center;
   gap: 10px;
   flex-wrap: wrap;
+  padding: 12px;
 }
 
 .stat {
-  background: #f1f5f9;
-  padding: 15px;
+  background: #34465d;
+  padding: 10px 18px;
   border-radius: 12px;
-  min-width: 110px;
 }
 
-.stat strong {
+.stat span {
   display: block;
-  font-size: 26px;
-  margin-top: 5px;
-}
-
-.office {
-  background: #b9d4e8;
-  border-radius: 18px;
-  min-height: 280px;
-  padding: 20px;
-  margin-top: 20px;
-  position: relative;
-  overflow: hidden;
-}
-
-.boss {
-  font-size: 90px;
-  margin: 10px;
-}
-
-.boss-status {
   font-size: 23px;
   font-weight: bold;
 }
 
-.desk {
-  background: #9b6c49;
-  border-radius: 12px;
-  margin: 10px auto;
-  padding: 20px;
-  color: white;
-  max-width: 450px;
-  font-size: 22px;
+.game-wrap {
+  width: 95%;
+  max-width: 950px;
+  margin: auto;
+  border: 4px solid #536780;
+  border-radius: 15px;
+  overflow: hidden;
+  background: #b9d5ed;
 }
 
-.status {
-  font-size: 20px;
-  font-weight: bold;
-  margin: 15px;
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#message {
+  min-height: 40px;
+  font-size: 18px;
+  padding: 10px;
+  color: #ffe28a;
+}
+
+.controls {
+  padding: 12px;
 }
 
 button {
-  border: none;
+  border: 0;
   border-radius: 12px;
-  padding: 16px 20px;
-  font-size: 18px;
+  padding: 14px 22px;
+  margin: 5px;
+  font-size: 17px;
   font-weight: bold;
-  margin: 8px;
   cursor: pointer;
 }
 
 button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+  opacity: .4;
 }
 
 .work {
-  background: #3b82f6;
-  color: white;
+  background: #60a5fa;
+  color: #10243b;
 }
 
 .slack {
-  background: #22c55e;
-  color: white;
+  background: #4ade80;
+  color: #123321;
 }
 
 .start {
-  background: #f59e0b;
-  color: white;
-}
-
-.message {
-  min-height: 35px;
-  font-size: 18px;
-  margin-top: 15px;
-}
-
-.progress {
-  background: #e2e8f0;
-  height: 20px;
-  border-radius: 20px;
-  overflow: hidden;
-}
-
-.bar {
-  background: #3b82f6;
-  width: 0%;
-  height: 100%;
-  transition: width 0.3s;
+  background: #fbbf24;
+  color: #382500;
 }
 
 #result {
   font-size: 23px;
-  font-weight: bold;
-  margin-top: 20px;
+  padding: 20px;
 }
 
 </style>
@@ -156,158 +115,581 @@ button:disabled {
 
 <header>
   <h1>🏢 辦公室偷懶王</h1>
-  <p>老闆唔望？快啲偷懶！</p>
+  <div>老闆行緊過嚟！扮工作定偷懶？</div>
 </header>
 
-<div class="panel">
+<div id="stats">
+  <div class="stat">⏱ 時間 <span id="time">60</span></div>
+  <div class="stat">😎 偷懶分 <span id="score">0</span></div>
+  <div class="stat">📄 工作量 <span id="work">0</span></div>
+  <div class="stat">🚨 被捉 <span id="caught">0</span></div>
+</div>
 
-  <div class="stats">
-    <div class="stat">
-      ⏱️ 時間
-      <strong id="time">60</strong>
-    </div>
+<div class="game-wrap">
+  <canvas id="game" width="900" height="500"></canvas>
+</div>
 
-    <div class="stat">
-      😎 偷懶分
-      <strong id="score">0</strong>
-    </div>
+<div id="message">準備好偷懶未？</div>
 
-    <div class="stat">
-      📄 工作量
-      <strong id="work">0</strong>
-    </div>
+<div class="controls">
+  <button class="work" id="workBtn" onclick="doWork()" disabled>
+    💻 認真工作
+  </button>
 
-    <div class="stat">
-      🚨 被捉
-      <strong id="caught">0</strong>
-    </div>
-  </div>
-
-  <div class="office">
-
-    <div class="boss" id="boss">👨‍💼</div>
-
-    <div class="boss-status" id="bossStatus">
-      老闆正在巡視！
-    </div>
-
-    <div class="desk">
-      🖥️ 你的辦公桌
-    </div>
-
-    <div class="status" id="status">
-      準備返工...
-    </div>
-
-  </div>
-
-  <p>工作進度</p>
-
-  <div class="progress">
-    <div class="bar" id="bar"></div>
-  </div>
-
-  <div>
-    <button class="work" id="workBtn" onclick="doWork()" disabled>
-      📄 認真工作
-    </button>
-
-    <button class="slack" id="slackBtn" onclick="slack()" disabled>
-      🎮 偷偷偷懶
-    </button>
-  </div>
+  <button class="slack" id="slackBtn" onclick="doSlack()" disabled>
+    📱 偷偷玩手機
+  </button>
 
   <button class="start" id="startBtn" onclick="startGame()">
     ▶ 開始遊戲
   </button>
-
-  <div class="message" id="message">
-    小心老闆！唔好畀佢捉到！
-  </div>
-
-  <div id="result"></div>
-
 </div>
 
+<div id="result"></div>
+
 <script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
 let score = 0;
 let work = 0;
 let caught = 0;
 let time = 60;
-
 let playing = false;
-let bossWatching = true;
 
-let timer;
-let bossTimer;
+let mode = "idle";
+let bossWatching = false;
 
-const boss = document.getElementById("boss");
-const bossStatus = document.getElementById("bossStatus");
-const status = document.getElementById("status");
-const message = document.getElementById("message");
+let gameStart = 0;
+let lastTime = 0;
+let bossNextLook = 0;
+let bossNextTurn = 0;
 
-function updateScreen() {
+let player = {
+  x: 450,
+  y: 350,
+  action: "idle"
+};
+
+let boss = {
+  x: 100,
+  y: 175,
+  direction: 1,
+  action: "walk"
+};
+
+let particles = [];
+let alertTimer = 0;
+
+function roundedRect(x, y, w, h, r, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  ctx.fill();
+}
+
+function drawOffice(t) {
+  // 牆壁
+  ctx.fillStyle = "#b9d5ed";
+  ctx.fillRect(0, 0, 900, 500);
+
+  // 窗戶
+  roundedRect(45, 35, 220, 115, 8, "#59758c");
+
+  ctx.fillStyle = "#a9e1f5";
+  ctx.fillRect(55, 45, 200, 95);
+
+  ctx.strokeStyle = "#59758c";
+  ctx.lineWidth = 7;
+
+  ctx.beginPath();
+  ctx.moveTo(155, 45);
+  ctx.lineTo(155, 140);
+  ctx.moveTo(55, 92);
+  ctx.lineTo(255, 92);
+  ctx.stroke();
+
+  // 窗外雲
+  drawCloud(90 + Math.sin(t * 0.3) * 10, 65);
+  drawCloud(185 + Math.sin(t * 0.2) * 12, 115);
+
+  // 掛鐘
+  ctx.fillStyle = "#fff";
+  ctx.beginPath();
+  ctx.arc(760, 75, 32, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "#64748b";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(760, 75);
+  ctx.lineTo(760, 52);
+  ctx.moveTo(760, 75);
+  ctx.lineTo(779, 82);
+  ctx.stroke();
+
+  // 櫃子
+  roundedRect(25, 185, 145, 90, 8, "#8b9aab");
+
+  ctx.fillStyle = "#64748b";
+  ctx.fillRect(25, 215, 145, 5);
+  ctx.fillRect(25, 245, 145, 5);
+
+  // 櫃子把手
+  ctx.fillStyle = "#d9e2ec";
+  ctx.fillRect(80, 202, 25, 5);
+  ctx.fillRect(80, 232, 25, 5);
+
+  // 地板
+  ctx.fillStyle = "#c6a982";
+  ctx.fillRect(0, 290, 900, 210);
+
+  // 地板線
+  ctx.strokeStyle = "#b18d66";
+  ctx.lineWidth = 2;
+
+  for (let x = 0; x < 900; x += 100) {
+    ctx.beginPath();
+    ctx.moveTo(x, 290);
+    ctx.lineTo(x, 500);
+    ctx.stroke();
+  }
+
+  for (let y = 330; y < 500; y += 40) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(900, y);
+    ctx.stroke();
+  }
+
+  // 辦公室植物
+  drawPlant(830, 255);
+
+  // 背景其他桌
+  drawOtherDesk(300, 245);
+  drawOtherDesk(610, 245);
+
+  // 玩家辦公桌
+  drawPlayerDesk(t);
+}
+
+function drawCloud(x, y) {
+  ctx.fillStyle = "#d9f3ff";
+
+  ctx.beginPath();
+  ctx.arc(x, y, 12, 0, Math.PI * 2);
+  ctx.arc(x + 15, y - 8, 16, 0, Math.PI * 2);
+  ctx.arc(x + 32, y, 12, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawPlant(x, y) {
+  // 花盆
+  ctx.fillStyle = "#bb7650";
+  ctx.beginPath();
+  ctx.moveTo(x - 20, y);
+  ctx.lineTo(x + 20, y);
+  ctx.lineTo(x + 14, y + 35);
+  ctx.lineTo(x - 14, y + 35);
+  ctx.fill();
+
+  // 葉
+  ctx.fillStyle = "#39945c";
+
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath();
+    ctx.ellipse(
+      x + Math.sin(i) * 15,
+      y - 20 - i * 4,
+      10,
+      22,
+      i * 0.4,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+  }
+}
+
+function drawOtherDesk(x, y) {
+  roundedRect(x, y, 180, 18, 5, "#986e49");
+
+  ctx.fillStyle = "#765538";
+  ctx.fillRect(x + 15, y + 18, 12, 45);
+  ctx.fillRect(x + 150, y + 18, 12, 45);
+
+  // 電腦
+  roundedRect(x + 60, y - 45, 60, 45, 5, "#334155");
+  ctx.fillStyle = "#8dd7ff";
+  ctx.fillRect(x + 65, y - 40, 50, 35);
+}
+
+function drawPlayerDesk(t) {
+  // 桌面
+  roundedRect(270, 355, 360, 24, 8, "#8b5e3c");
+
+  // 桌腳
+  ctx.fillStyle = "#63452f";
+  ctx.fillRect(290, 379, 18, 80);
+  ctx.fillRect(590, 379, 18, 80);
+
+  // 電腦螢幕
+  roundedRect(380, 270, 140, 90, 8, "#26364b");
+
+  // 螢幕內容
+  ctx.fillStyle = "#9ee7ff";
+  ctx.fillRect(390, 280, 120, 65);
+
+  if (mode === "work") {
+    ctx.fillStyle = "#fff";
+    for (let i = 0; i < 5; i++) {
+      ctx.fillRect(400, 290 + i * 10, 90 - i * 5, 3);
+    }
+  } else if (mode === "slack") {
+    ctx.fillStyle = "#ff8dc4";
+    ctx.fillRect(410, 295, 80, 40);
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "20px sans-serif";
+    ctx.fillText("🎮", 430, 325);
+  } else {
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(400, 295, 80, 3);
+    ctx.fillRect(400, 310, 65, 3);
+  }
+
+  // 螢幕底座
+  ctx.fillStyle = "#4b5563";
+  ctx.fillRect(440, 360, 20, 12);
+  ctx.fillRect(420, 370, 60, 5);
+
+  // 鍵盤
+  roundedRect(390, 380, 120, 12, 4, "#334155");
+
+  // 咖啡
+  roundedRect(545, 335, 25, 30, 5, "#fff");
+  ctx.fillStyle = "#6f4225";
+  ctx.fillRect(550, 340, 15, 4);
+
+  // 文件
+  ctx.fillStyle = "#fff4cf";
+  ctx.fillRect(320, 330, 40, 40);
+
+  ctx.strokeStyle = "#b7a582";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(320, 330, 40, 40);
+
+  // 玩家椅
+  roundedRect(400, 410, 100, 55, 15, "#506e91");
+}
+
+function drawCharacter(x, y, type, t, action, direction) {
+  const bob = action === "walk"
+    ? Math.sin(t * 12) * 4
+    : Math.sin(t * 3) * 2;
+
+  ctx.save();
+  ctx.translate(x, y + bob);
+
+  if (direction === -1) {
+    ctx.scale(-1, 1);
+  }
+
+  // 腳動畫
+  let legSwing = action === "walk" ? Math.sin(t * 12) * 12 : 0;
+
+  ctx.strokeStyle = "#26364b";
+  ctx.lineWidth = 10;
+  ctx.lineCap = "round";
+
+  ctx.beginPath();
+  ctx.moveTo(-10, 25);
+  ctx.lineTo(-10 + legSwing, 48);
+  ctx.moveTo(10, 25);
+  ctx.lineTo(10 - legSwing, 48);
+  ctx.stroke();
+
+  // 身體
+  ctx.fillStyle = type === "boss" ? "#405c83" : "#42a58b";
+
+  roundedRect(-20, -5, 40, 38, 10, ctx.fillStyle);
+
+  // 手臂
+  let armMove = action === "work"
+    ? Math.sin(t * 18) * 8
+    : action === "slack"
+    ? Math.sin(t * 5) * 3
+    : Math.sin(t * 2) * 3;
+
+  ctx.strokeStyle = type === "boss" ? "#d9b08c" : "#e9bb94";
+  ctx.lineWidth = 9;
+
+  ctx.beginPath();
+
+  if (action === "slack") {
+    // 偷偷拿手機
+    ctx.moveTo(-18, 3);
+    ctx.lineTo(-25, 20);
+    ctx.lineTo(-12, 12 + armMove);
+
+    ctx.moveTo(18, 3);
+    ctx.lineTo(25, 18);
+    ctx.lineTo(12, 12);
+  } else if (action === "work") {
+    ctx.moveTo(-18, 3);
+    ctx.lineTo(-25, 22);
+    ctx.lineTo(-8, 22 + armMove);
+
+    ctx.moveTo(18, 3);
+    ctx.lineTo(25, 22);
+    ctx.lineTo(8, 22 - armMove);
+  } else {
+    ctx.moveTo(-18, 3);
+    ctx.lineTo(-25, 20);
+
+    ctx.moveTo(18, 3);
+    ctx.lineTo(25, 20);
+  }
+
+  ctx.stroke();
+
+  // 頭
+  ctx.fillStyle = "#e9bb94";
+  ctx.beginPath();
+  ctx.arc(0, -22, 22, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 頭髮
+  ctx.fillStyle = type === "boss" ? "#3b2e27" : "#4a3527";
+
+  ctx.beginPath();
+  ctx.arc(0, -28, 22, Math.PI, Math.PI * 2);
+  ctx.fill();
+
+  // 眼睛
+  ctx.fillStyle = "#273444";
+
+  const blink = Math.sin(t * 4) > 0.97;
+
+  if (!blink) {
+    ctx.fillRect(-8, -23, 4, 4);
+    ctx.fillRect(5, -23, 4, 4);
+  } else {
+    ctx.fillRect(-8, -22, 4, 1);
+    ctx.fillRect(5, -22, 4, 1);
+  }
+
+  // 嘴
+  ctx.strokeStyle = "#9a5e50";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, -12, 5, 0, Math.PI);
+  ctx.stroke();
+
+  // 老闆領呔
+  if (type === "boss") {
+    ctx.fillStyle = "#e65b5b";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-5, 10);
+    ctx.lineTo(0, 25);
+    ctx.lineTo(5, 10);
+    ctx.fill();
+  }
+
+  // 偷懶手機
+  if (action === "slack" && type === "player") {
+    ctx.save();
+    ctx.translate(18, 12);
+    ctx.rotate(-0.2);
+
+    roundedRect(-7, -15, 15, 27, 3, "#222");
+    ctx.fillStyle = "#ff72c8";
+    ctx.fillRect(-4, -11, 9, 18);
+
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function drawBoss(t) {
+  // 老闆移動
+  if (playing) {
+    boss.x += boss.direction * 55 * (1 / 60);
+
+    if (boss.x > 790) {
+      boss.direction = -1;
+    }
+
+    if (boss.x < 200) {
+      boss.direction = 1;
+    }
+  }
+
+  drawCharacter(
+    boss.x,
+    boss.y,
+    "boss",
+    t,
+    "walk",
+    boss.direction
+  );
+
+  // 老闆頭上提示
+  if (bossWatching) {
+    ctx.fillStyle = "#dc2626";
+    ctx.font = "bold 25px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("👀", boss.x, boss.y - 65);
+  }
+}
+
+function drawPlayer(t) {
+  let action = mode;
+
+  drawCharacter(
+    player.x,
+    player.y,
+    "player",
+    t,
+    action,
+    1
+  );
+
+  // 玩家頭上動作提示
+  if (mode === "slack") {
+    ctx.font = "25px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("📱", player.x + 30, player.y - 65);
+  }
+
+  if (mode === "work") {
+    ctx.font = "20px sans-serif";
+    ctx.fillText("⌨️", player.x - 35, player.y - 65);
+  }
+}
+
+function drawAlert(t) {
+  if (alertTimer > 0) {
+    alertTimer--;
+
+    ctx.fillStyle = "rgba(255,0,0,0.18)";
+    ctx.fillRect(0, 0, 900, 500);
+
+    ctx.fillStyle = "#ff3333";
+    ctx.font = "bold 42px sans-serif";
+    ctx.textAlign = "center";
+
+    ctx.fillText("🚨 被老闆發現！", 450, 100);
+  }
+}
+
+function drawStartScreen() {
+  ctx.fillStyle = "rgba(20,30,45,0.65)";
+  ctx.fillRect(0, 0, 900, 500);
+
+  ctx.fillStyle = "white";
+  ctx.textAlign = "center";
+
+  ctx.font = "bold 48px sans-serif";
+  ctx.fillText("辦公室偷懶王", 450, 190);
+
+  ctx.font = "26px sans-serif";
+  ctx.fillText("老闆唔望你就偷懶！", 450, 250);
+
+  ctx.font = "22px sans-serif";
+  ctx.fillText("按開始遊戲挑戰 60 秒", 450, 320);
+}
+
+function render(t) {
+  drawOffice(t);
+  drawBoss(t);
+  drawPlayer(t);
+  drawAlert(t);
+
+  if (!playing && time === 60) {
+    drawStartScreen();
+  }
+}
+
+function animationLoop(timestamp) {
+  const t = timestamp / 1000;
+
+  render(t);
+
+  requestAnimationFrame(animationLoop);
+}
+
+requestAnimationFrame(animationLoop);
+
+function updateStats() {
   document.getElementById("score").textContent = score;
   document.getElementById("work").textContent = work;
   document.getElementById("caught").textContent = caught;
   document.getElementById("time").textContent = time;
-
-  document.getElementById("bar").style.width =
-    Math.min(work, 100) + "%";
 }
 
-function bossLook() {
-  if (!playing) return;
-
-  bossWatching = Math.random() < 0.5;
-
-  if (bossWatching) {
-    boss.textContent = "👨‍💼👀";
-    bossStatus.textContent = "🚨 老闆望緊你！";
-    bossStatus.style.color = "#dc2626";
-    status.textContent = "快啲扮工作！";
-  } else {
-    boss.textContent = "👨‍💼💤";
-    bossStatus.textContent = "😴 老闆冇望你！";
-    bossStatus.style.color = "#16a34a";
-    status.textContent = "機會嚟啦！快偷懶！";
-  }
-
-  bossTimer = setTimeout(bossLook,
-    Math.random() * 2500 + 1500);
+function setMessage(text) {
+  document.getElementById("message").textContent = text;
 }
 
 function doWork() {
   if (!playing) return;
 
+  mode = "work";
   work += 5;
 
-  message.textContent = "👍 你努力工作，老闆對你非常滿意！";
+  setMessage("⌨️ 你努力打報告，扮到好忙！");
+  updateStats();
 
-  updateScreen();
+  setTimeout(() => {
+    if (playing && mode === "work") {
+      mode = "idle";
+    }
+  }, 1200);
 }
 
-function slack() {
+function doSlack() {
   if (!playing) return;
+
+  mode = "slack";
 
   if (bossWatching) {
     caught++;
     score = Math.max(0, score - 5);
+    alertTimer = 100;
 
-    message.textContent =
-      "🚨 被老闆捉到！偷懶分 -5！";
-
-    status.textContent = "老闆叫你返工！";
+    setMessage("🚨 被老闆捉到！偷懶分 -5！");
   } else {
     score += 10;
 
-    message.textContent =
-      "😎 偷懶成功！偷懶分 +10！";
-
-    status.textContent = "好爽！成功摸魚！";
+    setMessage("😎 偷懶成功！偷懶分 +10！");
   }
 
-  updateScreen();
+  updateStats();
+
+  setTimeout(() => {
+    if (playing && mode === "slack") {
+      mode = "idle";
+    }
+  }, 1300);
+}
+
+function changeBossMood() {
+  if (!playing) return;
+
+  bossWatching = Math.random() < 0.45;
+
+  if (bossWatching) {
+    setMessage("👀 老闆望緊你！快扮工作！");
+  } else {
+    setMessage("😴 老闆冇望！偷懶機會！");
+  }
+
+  setTimeout(changeBossMood, Math.random() * 3000 + 1800);
 }
 
 function startGame() {
@@ -319,47 +701,47 @@ function startGame() {
   time = 60;
 
   playing = true;
+  mode = "idle";
+
+  bossWatching = false;
+  boss.x = 100;
+  boss.direction = 1;
 
   document.getElementById("result").textContent = "";
   document.getElementById("startBtn").disabled = true;
   document.getElementById("workBtn").disabled = false;
   document.getElementById("slackBtn").disabled = false;
 
-  message.textContent = "遊戲開始！睇清楚老闆有冇望你！";
+  setMessage("遊戲開始！小心老闆巡視！");
+  updateStats();
 
-  updateScreen();
-  bossLook();
+  changeBossMood();
 
-  timer = setInterval(function() {
+  const timer = setInterval(() => {
+    if (!playing) {
+      clearInterval(timer);
+      return;
+    }
+
     time--;
-    updateScreen();
+    updateStats();
 
     if (time <= 0) {
-      endGame();
+      playing = false;
+      mode = "idle";
+
+      document.getElementById("workBtn").disabled = true;
+      document.getElementById("slackBtn").disabled = true;
+      document.getElementById("startBtn").disabled = false;
+
+      document.getElementById("result").textContent =
+        "🎉 遊戲結束！偷懶分 " + score +
+        " 分｜工作量 " + work +
+        "｜被捉 " + caught + " 次";
+
+      setMessage("下班啦！今日偷懶任務完成！");
     }
   }, 1000);
-}
-
-function endGame() {
-  playing = false;
-
-  clearInterval(timer);
-  clearTimeout(bossTimer);
-
-  boss.textContent = "🏁";
-  bossStatus.textContent = "今日下班！";
-  status.textContent = "遊戲結束";
-
-  document.getElementById("workBtn").disabled = true;
-  document.getElementById("slackBtn").disabled = true;
-  document.getElementById("startBtn").disabled = false;
-
-  document.getElementById("result").textContent =
-    "🎉 結算：偷懶 " + score +
-    " 分！工作量 " + work +
-    "！被捉 " + caught + " 次！";
-
-  message.textContent = "辛苦啦！聽日繼續偷懶！";
 }
 </script>
 
