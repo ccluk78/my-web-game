@@ -3,116 +3,364 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>方塊挑戰</title>
+<title>辦公室偷懶王</title>
 
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
-  background: #171725;
-  color: white;
+  margin: 0;
+  background: #dfe7ef;
+  color: #273444;
   font-family: Arial, sans-serif;
   text-align: center;
 }
 
-h1 {
-  color: #70e1ff;
+header {
+  background: #334155;
+  color: white;
+  padding: 18px;
 }
 
-#game {
-  width: 90%;
-  max-width: 400px;
-  height: 400px;
+header h1 {
+  margin: 5px;
+}
+
+.panel {
+  max-width: 700px;
   margin: 20px auto;
-  background: #25253b;
-  border: 3px solid #70e1ff;
-  border-radius: 15px;
+  padding: 20px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 5px 20px #0001;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-around;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stat {
+  background: #f1f5f9;
+  padding: 15px;
+  border-radius: 12px;
+  min-width: 110px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 26px;
+  margin-top: 5px;
+}
+
+.office {
+  background: #b9d4e8;
+  border-radius: 18px;
+  min-height: 280px;
+  padding: 20px;
+  margin-top: 20px;
   position: relative;
   overflow: hidden;
 }
 
-#target {
-  width: 50px;
-  height: 50px;
-  background: #ff4f80;
+.boss {
+  font-size: 90px;
+  margin: 10px;
+}
+
+.boss-status {
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.desk {
+  background: #9b6c49;
   border-radius: 12px;
-  position: absolute;
-  cursor: pointer;
+  margin: 10px auto;
+  padding: 20px;
+  color: white;
+  max-width: 450px;
+  font-size: 22px;
+}
+
+.status {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 15px;
 }
 
 button {
-  padding: 12px 25px;
-  background: #70e1ff;
   border: none;
-  border-radius: 10px;
+  border-radius: 12px;
+  padding: 16px 20px;
   font-size: 18px;
+  font-weight: bold;
+  margin: 8px;
   cursor: pointer;
 }
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.work {
+  background: #3b82f6;
+  color: white;
+}
+
+.slack {
+  background: #22c55e;
+  color: white;
+}
+
+.start {
+  background: #f59e0b;
+  color: white;
+}
+
+.message {
+  min-height: 35px;
+  font-size: 18px;
+  margin-top: 15px;
+}
+
+.progress {
+  background: #e2e8f0;
+  height: 20px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.bar {
+  background: #3b82f6;
+  width: 0%;
+  height: 100%;
+  transition: width 0.3s;
+}
+
+#result {
+  font-size: 23px;
+  font-weight: bold;
+  margin-top: 20px;
+}
+
 </style>
 </head>
 
 <body>
 
-<h1>🎮 方塊挑戰</h1>
-<h2>分數：<span id="score">0</span></h2>
-<h3>剩餘時間：<span id="time">30</span> 秒</h3>
+<header>
+  <h1>🏢 辦公室偷懶王</h1>
+  <p>老闆唔望？快啲偷懶！</p>
+</header>
 
-<button onclick="startGame()">開始遊戲</button>
+<div class="panel">
 
-<div id="game">
-  <div id="target"></div>
+  <div class="stats">
+    <div class="stat">
+      ⏱️ 時間
+      <strong id="time">60</strong>
+    </div>
+
+    <div class="stat">
+      😎 偷懶分
+      <strong id="score">0</strong>
+    </div>
+
+    <div class="stat">
+      📄 工作量
+      <strong id="work">0</strong>
+    </div>
+
+    <div class="stat">
+      🚨 被捉
+      <strong id="caught">0</strong>
+    </div>
+  </div>
+
+  <div class="office">
+
+    <div class="boss" id="boss">👨‍💼</div>
+
+    <div class="boss-status" id="bossStatus">
+      老闆正在巡視！
+    </div>
+
+    <div class="desk">
+      🖥️ 你的辦公桌
+    </div>
+
+    <div class="status" id="status">
+      準備返工...
+    </div>
+
+  </div>
+
+  <p>工作進度</p>
+
+  <div class="progress">
+    <div class="bar" id="bar"></div>
+  </div>
+
+  <div>
+    <button class="work" id="workBtn" onclick="doWork()" disabled>
+      📄 認真工作
+    </button>
+
+    <button class="slack" id="slackBtn" onclick="slack()" disabled>
+      🎮 偷偷偷懶
+    </button>
+  </div>
+
+  <button class="start" id="startBtn" onclick="startGame()">
+    ▶ 開始遊戲
+  </button>
+
+  <div class="message" id="message">
+    小心老闆！唔好畀佢捉到！
+  </div>
+
+  <div id="result"></div>
+
 </div>
 
 <script>
 let score = 0;
-let time = 30;
-let timer;
+let work = 0;
+let caught = 0;
+let time = 60;
+
 let playing = false;
+let bossWatching = true;
 
-const target = document.getElementById("target");
-const game = document.getElementById("game");
+let timer;
+let bossTimer;
 
-function moveTarget() {
-  const maxX = game.clientWidth - target.offsetWidth;
-  const maxY = game.clientHeight - target.offsetHeight;
+const boss = document.getElementById("boss");
+const bossStatus = document.getElementById("bossStatus");
+const status = document.getElementById("status");
+const message = document.getElementById("message");
 
-  target.style.left = Math.random() * maxX + "px";
-  target.style.top = Math.random() * maxY + "px";
+function updateScreen() {
+  document.getElementById("score").textContent = score;
+  document.getElementById("work").textContent = work;
+  document.getElementById("caught").textContent = caught;
+  document.getElementById("time").textContent = time;
+
+  document.getElementById("bar").style.width =
+    Math.min(work, 100) + "%";
+}
+
+function bossLook() {
+  if (!playing) return;
+
+  bossWatching = Math.random() < 0.5;
+
+  if (bossWatching) {
+    boss.textContent = "👨‍💼👀";
+    bossStatus.textContent = "🚨 老闆望緊你！";
+    bossStatus.style.color = "#dc2626";
+    status.textContent = "快啲扮工作！";
+  } else {
+    boss.textContent = "👨‍💼💤";
+    bossStatus.textContent = "😴 老闆冇望你！";
+    bossStatus.style.color = "#16a34a";
+    status.textContent = "機會嚟啦！快偷懶！";
+  }
+
+  bossTimer = setTimeout(bossLook,
+    Math.random() * 2500 + 1500);
+}
+
+function doWork() {
+  if (!playing) return;
+
+  work += 5;
+
+  message.textContent = "👍 你努力工作，老闆對你非常滿意！";
+
+  updateScreen();
+}
+
+function slack() {
+  if (!playing) return;
+
+  if (bossWatching) {
+    caught++;
+    score = Math.max(0, score - 5);
+
+    message.textContent =
+      "🚨 被老闆捉到！偷懶分 -5！";
+
+    status.textContent = "老闆叫你返工！";
+  } else {
+    score += 10;
+
+    message.textContent =
+      "😎 偷懶成功！偷懶分 +10！";
+
+    status.textContent = "好爽！成功摸魚！";
+  }
+
+  updateScreen();
 }
 
 function startGame() {
   if (playing) return;
 
   score = 0;
-  time = 30;
+  work = 0;
+  caught = 0;
+  time = 60;
+
   playing = true;
 
-  document.getElementById("score").textContent = score;
-  document.getElementById("time").textContent = time;
+  document.getElementById("result").textContent = "";
+  document.getElementById("startBtn").disabled = true;
+  document.getElementById("workBtn").disabled = false;
+  document.getElementById("slackBtn").disabled = false;
 
-  target.style.display = "block";
-  moveTarget();
+  message.textContent = "遊戲開始！睇清楚老闆有冇望你！";
+
+  updateScreen();
+  bossLook();
 
   timer = setInterval(function() {
     time--;
-    document.getElementById("time").textContent = time;
+    updateScreen();
 
     if (time <= 0) {
-      clearInterval(timer);
-      playing = false;
-      target.style.display = "none";
-      alert("遊戲結束！你的分數：" + score);
+      endGame();
     }
   }, 1000);
 }
 
-target.onclick = function() {
-  if (!playing) return;
+function endGame() {
+  playing = false;
 
-  score++;
-  document.getElementById("score").textContent = score;
-  moveTarget();
-};
+  clearInterval(timer);
+  clearTimeout(bossTimer);
 
-target.style.display = "none";
+  boss.textContent = "🏁";
+  bossStatus.textContent = "今日下班！";
+  status.textContent = "遊戲結束";
+
+  document.getElementById("workBtn").disabled = true;
+  document.getElementById("slackBtn").disabled = true;
+  document.getElementById("startBtn").disabled = false;
+
+  document.getElementById("result").textContent =
+    "🎉 結算：偷懶 " + score +
+    " 分！工作量 " + work +
+    "！被捉 " + caught + " 次！";
+
+  message.textContent = "辛苦啦！聽日繼續偷懶！";
+}
 </script>
 
 </body>
