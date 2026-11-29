@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方塊挑戰</title>
+
+<style>
+body {
+  background: #171725;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+h1 {
+  color: #70e1ff;
+}
+
+#game {
+  width: 90%;
+  max-width: 400px;
+  height: 400px;
+  margin: 20px auto;
+  background: #25253b;
+  border: 3px solid #70e1ff;
+  border-radius: 15px;
+  position: relative;
+  overflow: hidden;
+}
+
+#target {
+  width: 50px;
+  height: 50px;
+  background: #ff4f80;
+  border-radius: 12px;
+  position: absolute;
+  cursor: pointer;
+}
+
+button {
+  padding: 12px 25px;
+  background: #70e1ff;
+  border: none;
+  border-radius: 10px;
+  font-size: 18px;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎮 方塊挑戰</h1>
+<h2>分數：<span id="score">0</span></h2>
+<h3>剩餘時間：<span id="time">30</span> 秒</h3>
+
+<button onclick="startGame()">開始遊戲</button>
+
+<div id="game">
+  <div id="target"></div>
+</div>
+
+<script>
+let score = 0;
+let time = 30;
+let timer;
+let playing = false;
+
+const target = document.getElementById("target");
+const game = document.getElementById("game");
+
+function moveTarget() {
+  const maxX = game.clientWidth - target.offsetWidth;
+  const maxY = game.clientHeight - target.offsetHeight;
+
+  target.style.left = Math.random() * maxX + "px";
+  target.style.top = Math.random() * maxY + "px";
+}
+
+function startGame() {
+  if (playing) return;
+
+  score = 0;
+  time = 30;
+  playing = true;
+
+  document.getElementById("score").textContent = score;
+  document.getElementById("time").textContent = time;
+
+  target.style.display = "block";
+  moveTarget();
+
+  timer = setInterval(function() {
+    time--;
+    document.getElementById("time").textContent = time;
+
+    if (time <= 0) {
+      clearInterval(timer);
+      playing = false;
+      target.style.display = "none";
+      alert("遊戲結束！你的分數：" + score);
+    }
+  }, 1000);
+}
+
+target.onclick = function() {
+  if (!playing) return;
+
+  score++;
+  document.getElementById("score").textContent = score;
+  moveTarget();
+};
+
+target.style.display = "none";
+</script>
+
+</body>
+</html>
